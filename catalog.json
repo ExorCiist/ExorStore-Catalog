@@ -1,6 +1,6 @@
 {
-  "storeVersion": 4,
-  "generatedAt": "2026-12-20T17:17:45.769331+00:00",
+  "storeVersion": 5,
+  "generatedAt": "2026-12-20T17:47:08.497892+00:00",
   "escrowPolicy": {
     "escrowHoldDays": 7,
     "instantRefundHours": 2,
@@ -223,13 +223,13 @@
         "Cert Pinned",
         "Exor Original"
       ],
-      "latestVersion": "1.0.2",
-      "versionCode": 102,
+      "latestVersion": "1.0.3",
+      "versionCode": 103,
       "minSdk": 24,
-      "apkSizeBytes": 21481766,
-      "apkUrl": "https://github.com/ExorCiist/ExorStore-Releases/releases/download/exorstore-v1.0.2/ExorStore.apk",
-      "sha256": "526752b57f36aa4a3c56350fe743c30c66b89ee08ec159cd078353872a82b92b",
-      "signingCertSha256": "2d82454f1c179d044c89d8603460f372112d25e6fad0ee0d81791f410f69ca8e",
+      "apkSizeBytes": 21514534,
+      "apkUrl": "https://github.com/ExorCiist/ExorStore-Releases/releases/download/exorstore-v1.0.3/ExorStore.apk",
+      "sha256": "03ebf6500ccf58cbdedcad1a237b9bd56b9636eb58a3aa97dbf10144d2f3a2c3",
+      "signingCertSha256": "acf6f3a134450ae221789ecdf02ef7fd738befd83b4a40382d8c6c08e1387424",
       "repoUrl": "https://github.com/ExorCiist/ExorStore-Releases",
       "permissions": [
         "ACCESS_NETWORK_STATE",
@@ -242,8 +242,8 @@
         "REQUEST_INSTALL_PACKAGES"
       ],
       "newPermissionsInUpdate": [],
-      "changelog": "ExorStore v1.0.2 verified build (zero source code mirror).",
-      "updatedAt": "2026-12-20T17:17:08Z"
+      "changelog": "ExorStore v1.0.3: 727 indexed GitHub Android APK apps across 12 categories, Load More pagination, Live GitHub Search, and real Coil icons.",
+      "updatedAt": "2026-12-20T17:46:53Z"
     }
   ]
 }
