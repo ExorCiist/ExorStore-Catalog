@@ -1,0 +1,35 @@
+name: Auto-Sync GitHub APK Releases into Catalog
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+      - name: Discover & Validate New GitHub APK Releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXOR_GITHUB_USER: ExorCiist
+          EXOR_MIRROR_REPO: ExorCiist/ExorStore-Releases
+        run: |
+          python3 scripts/sync_github_apps.py
+          python3 scripts/validate_catalog.py catalog.json
+      - name: Commit Updated catalog.json if Changed
+        run: |
+          git config user.name "ExorStore Catalog Bot"
+          git config user.email "bot@exorstore.local"
+          if ! git diff --quiet catalog.json; then
+            git add catalog.json
+            git commit -m "chore(catalog): auto-sync new GitHub APK releases"
+            git push
+          else
+            echo "Catalog already up to date."
+          fi

@@ -76,6 +76,8 @@ def validate_catalog_data(data: dict) -> list[str]:
                 errors.append(f"{prefix}: paid app requires escrowDays >= 7")
             if not str(app.get("apkUrl", "")).startswith("protected://"):
                 errors.append(f"{prefix}: paid app apkUrl must use protected:// endpoint (never expose raw public APK URL)")
+            if "@" not in str(app.get("payoutUpi", "")):
+                errors.append(f"{prefix}: paid app requires a verified payoutUpi handle")
 
         perms = set(app.get("permissions", []))
         risky = perms.intersection(HIGH_RISK_PERMISSIONS)
