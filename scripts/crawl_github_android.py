@@ -1,27 +1,22 @@
 #!/usr/bin/env python3
 """
-Unified Multi-Source Android Store Indexer for ExorStore.
-Combines:
-  1. Exor Originals (from catalog.json)
-  2. Official F-Droid Repo (5,000+ reproducible Android FOSS apps with real icons, screenshots, SHA-256 & certs)
-  3. IzzyOnDroid Repo (1,400+ verified Android apps)
-  4. GitHub GraphQL Android Releases (cross-enriching stars + multi-module applicationId lookup + SDK filtering)
+Pure-GitHub Star-Tiered Android App Store Indexer for ExorStore.
+Removes F-Droid / external stores completely and indexes ONLY verified Exor Originals +
+public GitHub repositories with published Android .apk releases across 4 explicit star tiers:
+  - tier-500-plus : 500+ Stars (Verified Community)
+  - tier-250-500  : 250-500 Stars (Trusted)
+  - tier-50-250   : 50-250 Stars (Rising Indie)
+  - tier-0-50     : 0-50 Stars (Untrusted — Install at Your Own Risk)
 
-Emits:
-  - pages/<cat_id>_p<page>.json (paginated 30-app chunks)
-  - home_feed.json (Featured apps with screenshots, Top Charts, Updated Recently, Top Games, Category strips)
-  - search_index.json (Compact all-store searchable database for instant offline Hinglish/English search & sort)
-  - index.json (Metadata & URLs)
+Includes strict 4-way deduplication (canonical repo URL, real packageName, apkUrl, and name+dev).
 """
 
-import io
 import json
 import os
 import re
 import subprocess
 import sys
 import urllib.request
-import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -31,7 +26,14 @@ RAW_BASE = os.environ.get(
 )
 PAGE_SIZE = 30
 
-CATEGORY_DEFS = [
+STAR_TIER_DEFS = [
+    ("tier-500-plus", "500+ ★ Verified", "Verified"),
+    ("tier-250-500", "250–500 ★ Trusted", "Shield"),
+    ("tier-50-250", "50–250 ★ Indie", "AutoAwesome"),
+    ("tier-0-50", "0–50 ★ Untrusted", "Warning"),
+]
+
+TOPIC_CATEGORY_DEFS = [
     ("games-emulators", "Games & Emulators", "SportsEsports"),
     ("music-audio", "Music & Audio", "MusicNote"),
     ("video-media", "Video & Media", "PlayCircle"),
@@ -46,26 +48,45 @@ CATEGORY_DEFS = [
     ("customization", "Themes & Tweaks", "Palette"),
     ("finance-health", "Finance, Health & Maps", "Favorite"),
 ]
-CATEGORY_NAMES = {cid: cname for cid, cname, _ in CATEGORY_DEFS}
+ALL_CATEGORY_DEFS = STAR_TIER_DEFS + TOPIC_CATEGORY_DEFS
+CATEGORY_NAMES = {cid: cname for cid, cname, _ in ALL_CATEGORY_DEFS}
 
-GITHUB_CATEGORY_QUERIES = [
-    ("music-audio", ["topic:android music OR audio OR player stars:>40 sort:stars"]),
-    ("video-media", ["topic:android video OR youtube OR anime OR iptv stars:>40 sort:stars"]),
-    ("privacy-security", ["topic:android vpn OR adblock OR privacy OR password stars:>40 sort:stars"]),
-    ("utilities-tools", ["topic:android file-manager OR launcher OR keyboard OR utility stars:>40 sort:stars"]),
-    ("productivity-notes", ["topic:android notes OR pdf OR markdown OR todo stars:>40 sort:stars"]),
-    ("books-manga", ["topic:android manga OR tachiyomi OR ebook OR reader stars:>30 sort:stars"]),
-    ("social-clients", ["topic:android telegram OR reddit OR mastodon OR client stars:>40 sort:stars"]),
-    ("games-emulators", ["topic:android emulator OR game OR retro stars:>30 sort:stars"]),
-    ("ai-learning", ["topic:android ai OR llm OR chatgpt OR translate stars:>30 sort:stars"]),
-    ("camera-photos", ["topic:android camera OR gallery OR photo stars:>30 sort:stars"]),
-    ("dev-terminal", ["topic:android terminal OR termux OR ssh OR adb stars:>30 sort:stars"]),
-    ("customization", ["topic:android shizuku OR theme OR widget OR material-you stars:>40 sort:stars"]),
+# Explicit GitHub queries covering all 4 star brackets + functional Android topics
+GITHUB_QUERIES = [
+    # 500+ Stars
+    (None, "topic:android stars:>=500 sort:stars", 3),
+    (None, "topic:android stars:>=500 sort:updated", 2),
+    # 250-500 Stars
+    (None, "topic:android stars:250..499 sort:stars", 3),
+    (None, "topic:android stars:250..499 sort:updated", 2),
+    (None, "android apk stars:250..499 sort:stars", 1),
+    # 50-250 Stars
+    (None, "topic:android stars:50..249 sort:stars", 3),
+    (None, "topic:android stars:50..249 sort:updated", 2),
+    (None, "android apk stars:50..249 sort:updated", 1),
+    # 0-50 Stars (Untrusted — gives 0-star indie apps an automatic place in the store!)
+    (None, "topic:android stars:0..49 sort:updated", 3),
+    (None, "topic:android stars:0..15 sort:updated", 2),
+    (None, "android apk release stars:0..49 sort:updated", 2),
+    # Functional topic coverage across all star counts
+    ("music-audio", "topic:android music OR audio OR player stars:>=5 sort:stars", 2),
+    ("video-media", "topic:android video OR youtube OR anime OR iptv stars:>=5 sort:stars", 2),
+    ("privacy-security", "topic:android vpn OR adblock OR privacy OR password stars:>=5 sort:stars", 2),
+    ("utilities-tools", "topic:android file-manager OR launcher OR keyboard OR utility stars:>=5 sort:stars", 2),
+    ("productivity-notes", "topic:android notes OR pdf OR markdown OR todo stars:>=5 sort:stars", 2),
+    ("books-manga", "topic:android manga OR tachiyomi OR ebook OR reader stars:>=5 sort:stars", 2),
+    ("social-clients", "topic:android telegram OR reddit OR mastodon OR client stars:>=5 sort:stars", 2),
+    ("games-emulators", "topic:android emulator OR game OR retro OR chess stars:>=5 sort:stars", 2),
+    ("ai-learning", "topic:android ai OR llm OR chatgpt OR translate OR learning stars:>=5 sort:stars", 2),
+    ("camera-photos", "topic:android camera OR gallery OR photo OR wallpaper stars:>=5 sort:stars", 2),
+    ("dev-terminal", "topic:android terminal OR termux OR ssh OR adb stars:>=5 sort:stars", 2),
+    ("customization", "topic:android shizuku OR theme OR widget OR material-you stars:>=5 sort:stars", 2),
+    ("finance-health", "topic:android finance OR expense OR weather OR maps OR health stars:>=5 sort:stars", 2),
 ]
 
 GRAPHQL_QUERY = """
 query($q: String!, $cursor: String) {
-  search(query: $q, type: REPOSITORY, first: 25, after: $cursor) {
+  search(query: $q, type: REPOSITORY, first: 30, after: $cursor) {
     pageInfo { hasNextPage endCursor }
     nodes {
       ... on Repository {
@@ -75,6 +96,7 @@ query($q: String!, $cursor: String) {
         stargazerCount
         url
         isArchived
+        isFork
         owner { login avatarUrl(size: 160) }
         defaultBranchRef { name }
         fastlaneIcon: object(expression: "HEAD:fastlane/metadata/android/en-US/images/icon.png") { oid }
@@ -83,6 +105,8 @@ query($q: String!, $cursor: String) {
         }
         appGradleKts: object(expression: "HEAD:app/build.gradle.kts") { ... on Blob { text } }
         appGradle: object(expression: "HEAD:app/build.gradle") { ... on Blob { text } }
+        androidManifest: object(expression: "HEAD:app/src/main/AndroidManifest.xml") { ... on Blob { text } }
+        flutterGradle: object(expression: "HEAD:android/app/build.gradle") { ... on Blob { text } }
         latestRelease {
           tagName
           publishedAt
@@ -97,143 +121,18 @@ query($q: String!, $cursor: String) {
 }
 """
 
-APP_ID_RE = re.compile(r'applicationId\s*(?:=|\s)\s*["\']([a-zA-Z0-9_.]+)["\']')
-
-FDROID_CAT_MAP = {
-    "Action Game": "games-emulators",
-    "Board Game": "games-emulators",
-    "Card Game": "games-emulators",
-    "Casual Game": "games-emulators",
-    "Dice": "games-emulators",
-    "Educational Game": "games-emulators",
-    "Emulator": "games-emulators",
-    "Game Helper": "games-emulators",
-    "Games": "games-emulators",
-    "Party Game": "games-emulators",
-    "Platformer Game": "games-emulators",
-    "Puzzle Game": "games-emulators",
-    "Role-Playing Game": "games-emulators",
-    "Shooter Game": "games-emulators",
-    "Sport Game": "games-emulators",
-    "Strategy Game": "games-emulators",
-    "Visual Novel": "games-emulators",
-    "Word Game": "games-emulators",
-    "Ambient Sound": "music-audio",
-    "Audiobook": "music-audio",
-    "Local Media Player": "music-audio",
-    "Lyrics": "music-audio",
-    "Music Practice Tool": "music-audio",
-    "Podcast": "music-audio",
-    "Radio": "music-audio",
-    "Recorder": "music-audio",
-    "Volume": "music-audio",
-    "Online Media Player": "video-media",
-    "Multimedia": "video-media",
-    "Cast": "video-media",
-    "DNS & Hosts": "privacy-security",
-    "File Encryption & Vault": "privacy-security",
-    "Firewall": "privacy-security",
-    "Pass Wallet": "privacy-security",
-    "Password & 2FA": "privacy-security",
-    "Security": "privacy-security",
-    "Text Encryption": "privacy-security",
-    "VPN & Proxy": "privacy-security",
-    "App Manager": "utilities-tools",
-    "App Store & Updater": "utilities-tools",
-    "Alarm Clock": "utilities-tools",
-    "Battery": "utilities-tools",
-    "Browser": "utilities-tools",
-    "Calculator": "utilities-tools",
-    "Clipboard": "utilities-tools",
-    "Clock": "utilities-tools",
-    "Cloud Storage & File Sync": "utilities-tools",
-    "Connectivity": "utilities-tools",
-    "Download": "utilities-tools",
-    "Emergency Action": "utilities-tools",
-    "File Manager": "utilities-tools",
-    "File Transfer": "utilities-tools",
-    "Flashlight": "utilities-tools",
-    "Keyboard & IME": "utilities-tools",
-    "Launcher": "utilities-tools",
-    "Remote Access": "utilities-tools",
-    "Remote Controller": "utilities-tools",
-    "Stopwatch": "utilities-tools",
-    "System": "utilities-tools",
-    "Timer": "utilities-tools",
-    "Unit Convertor": "utilities-tools",
-    "Calendar & Agenda": "productivity-notes",
-    "Email": "productivity-notes",
-    "Habit Tracker": "productivity-notes",
-    "Inventory": "productivity-notes",
-    "Note": "productivity-notes",
-    "Notification": "productivity-notes",
-    "OCR": "productivity-notes",
-    "Office": "productivity-notes",
-    "Schedule": "productivity-notes",
-    "Shopping List": "productivity-notes",
-    "Task": "productivity-notes",
-    "Text Editor": "productivity-notes",
-    "Time Tracker": "productivity-notes",
-    "Writing": "productivity-notes",
-    "Bookmark": "books-manga",
-    "Ebook Reader": "books-manga",
-    "News": "books-manga",
-    "Reading": "books-manga",
-    "Recipe Manager": "books-manga",
-    "Religion": "books-manga",
-    "Contact": "social-clients",
-    "Forum": "social-clients",
-    "Internet": "social-clients",
-    "Messaging": "social-clients",
-    "Phone & SMS": "social-clients",
-    "Push": "social-clients",
-    "Social Network": "social-clients",
-    "Voice & Video Chat": "social-clients",
-    "AI Chat": "ai-learning",
-    "Science & Education": "ai-learning",
-    "Speech Recognizer": "ai-learning",
-    "Text to Speech": "ai-learning",
-    "Translation & Dictionary": "ai-learning",
-    "Camera": "camera-photos",
-    "Draw": "camera-photos",
-    "Gallery": "camera-photos",
-    "Graphics": "camera-photos",
-    "Automation": "dev-terminal",
-    "Code & Forge": "dev-terminal",
-    "Development": "dev-terminal",
-    "Network Analyzer": "dev-terminal",
-    "Xposed": "dev-terminal",
-    "Icon Pack": "customization",
-    "Theming": "customization",
-    "Wallpaper": "customization",
-    "Diet": "finance-health",
-    "Digital Wellbeing": "finance-health",
-    "Finance Manager": "finance-health",
-    "Food": "finance-health",
-    "Health Manager": "finance-health",
-    "Location Tracker & Sharer": "finance-health",
-    "Market & Price": "finance-health",
-    "Medication": "finance-health",
-    "Meditation": "finance-health",
-    "Mental Health": "finance-health",
-    "Money": "finance-health",
-    "Navigation": "finance-health",
-    "Public Transport": "finance-health",
-    "Sports & Health": "finance-health",
-    "Wallet": "finance-health",
-    "Weather": "finance-health",
-    "Workout": "finance-health",
-}
+APP_ID_RE = re.compile(r'(?:applicationId|namespace)\s*(?:=|\s)\s*["\']([a-zA-Z0-9_.]+)["\']')
+MANIFEST_PKG_RE = re.compile(r'package\s*=\s*["\']([a-zA-Z0-9_.]+)["\']')
 
 
-def resolve_token() -> str | None:
+def resolve_token() -> str:
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         return token
     proc = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=False)
     if proc.returncode == 0 and proc.stdout.strip():
         return proc.stdout.strip()
-    return None
+    raise RuntimeError("GITHUB_TOKEN or authenticated gh CLI required")
 
 
 def normalize_repo_url(url: str) -> str:
@@ -248,155 +147,99 @@ def normalize_repo_url(url: str) -> str:
     return u
 
 
-def iso_from_epoch_ms(ms: int | float | None) -> str:
-    if not ms:
-        return ""
-    try:
-        sec = float(ms) / (1000.0 if ms > 10_000_000_000 else 1.0)
-        return datetime.fromtimestamp(sec, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    except Exception:
-        return ""
+def classify_star_tier(stars_count: int) -> str:
+    if stars_count >= 500:
+        return "tier-500-plus"
+    if stars_count >= 250:
+        return "tier-250-500"
+    if stars_count >= 50:
+        return "tier-50-250"
+    return "tier-0-50"
 
 
-def refine_category(raw_cat_id: str, name: str, tagline: str) -> str:
-    blob = f"{name} {tagline}".lower()
-    if any(k in blob for k in ("termux", "terminal emulator", "ssh client", "adb shell")):
+def infer_topic_category(hint_cat_id: str | None, name: str, desc: str) -> str:
+    blob = f"{name} {desc}".lower()
+    if any(k in blob for k in ("termux", "terminal emulator", "ssh client", "adb", "shell", "compiler", "git client")):
         return "dev-terminal"
-    if any(k in blob for k in ("youtube music", "spotify", "music player", "mp3", "podcast", "equalizer", "metrolist", "simpmusic")):
+    if any(k in blob for k in ("music", "audio", "mp3", "podcast", "equalizer", "metrolist", "simpmusic", "lyrics", "spotify")):
         return "music-audio"
-    if any(k in blob for k in ("newpipe", "libretube", "video player", "anime", "iptv", "jellyfin", "stremio", "ytdlnis")):
+    if any(k in blob for k in ("newpipe", "libretube", "video player", "anime", "iptv", "jellyfin", "stremio", "ytdlnis", "youtube", "movie")):
         return "video-media"
-    if any(k in blob for k in ("manga", "tachiyomi", "mihon", "ebook", "epub", "comic")):
+    if any(k in blob for k in ("manga", "tachiyomi", "mihon", "ebook", "epub", "comic", "novel", "reader")):
         return "books-manga"
-    if any(k in blob for k in ("image editor", "photo editor", "imagetoolbox", "camera", "gallery")):
+    if any(k in blob for k in ("image editor", "photo editor", "imagetoolbox", "camera", "gallery", "wallpaper")):
         return "camera-photos"
-    if any(k in blob for k in ("emulator", "chess", "sudoku", "gameboy", "retroarch", "puzzle game", "arcade")) and "terminal" not in blob:
+    if any(k in blob for k in ("emulator", "chess", "sudoku", "gameboy", "retroarch", "puzzle", "arcade", "2048", "game")) and "terminal" not in blob:
         return "games-emulators"
-    if any(k in blob for k in ("adblock", "adaway", "vpn", "wireguard", "v2ray", "keepass", "authenticator", "2fa", "vault")):
+    if any(k in blob for k in ("adblock", "adaway", "vpn", "wireguard", "v2ray", "keepass", "authenticator", "2fa", "vault", "privacy", "firewall", "dns")):
         return "privacy-security"
-    return raw_cat_id if raw_cat_id in CATEGORY_NAMES else "utilities-tools"
+    if any(k in blob for k in ("notes", "markdown", "todo", "calendar", "pdf", "scanner", "habit", "office", "tasks")):
+        return "productivity-notes"
+    if any(k in blob for k in ("telegram", "reddit", "mastodon", "bluesky", "matrix", "rss", "fediverse", "social", "chat client")):
+        return "social-clients"
+    if any(k in blob for k in ("ai", "llm", "chatgpt", "gemini", "ollama", "translate", "dictionary", "flashcard", "learn")):
+        return "ai-learning"
+    if any(k in blob for k in ("shizuku", "lsposed", "magisk", "icon pack", "widget", "theme", "material you", "substratum")):
+        return "customization"
+    if any(k in blob for k in ("expense", "budget", "wallet", "finance", "weather", "map", "navigation", "fitness", "health", "step counter")):
+        return "finance-health"
+    if hint_cat_id and hint_cat_id in CATEGORY_NAMES:
+        return hint_cat_id
+    return "utilities-tools"
 
 
-def parse_fdroid_index(repo_name: str, jar_url: str, base_url: str, audit_badge: str, audit_status: str) -> list[dict]:
-    print(f"Downloading {repo_name} index: {jar_url}")
-    data = urllib.request.urlopen(urllib.request.Request(jar_url, headers={"User-Agent": "ExorStore-Indexer"}), timeout=45).read()
-    with zipfile.ZipFile(io.BytesIO(data)) as zf:
-        idx = json.loads(zf.read("index-v1.json"))
+class DeduplicateRegistry:
+    """Prevents duplicate apps by repo URL, real packageName, apkUrl, or normalized title+dev."""
 
-    packages_map = idx.get("packages") or {}
-    results = []
+    def __init__(self):
+        self.items: list[dict] = []
+        self.by_id: dict[str, dict] = {}
+        self.by_repo: dict[str, dict] = {}
+        self.by_pkg: dict[str, dict] = {}
+        self.by_apk_url: dict[str, dict] = {}
+        self.by_name_dev: dict[tuple[str, str], dict] = {}
+        self.duplicates_blocked: int = 0
 
-    for a in idx.get("apps") or []:
-        pkg = a.get("packageName")
-        if not pkg:
-            continue
-        builds = packages_map.get(pkg) or []
-        if not builds:
-            continue
+    def register(self, app: dict) -> bool:
+        app_id = app.get("id", "")
+        repo_norm = normalize_repo_url(app.get("repoUrl", ""))
+        pkg = str(app.get("packageName", "")).strip().lower()
+        apk_url = str(app.get("apkUrl", "")).strip().lower()
+        title_dev = (
+            re.sub(r"[^a-z0-9]+", "", str(app.get("name", "")).lower()),
+            re.sub(r"[^a-z0-9]+", "", str(app.get("developer", "")).lower()),
+        )
 
-        sugg_vc = int(a.get("suggestedVersionCode") or 0)
-        valid_builds = [b for b in builds if b.get("apkName", "").endswith(".apk")]
-        if not valid_builds:
-            continue
-        # Prefer suggested version code, else highest versionCode
-        best = next((b for b in valid_builds if int(b.get("versionCode") or 0) == sugg_vc), None)
-        if best is None:
-            best = max(valid_builds, key=lambda b: int(b.get("versionCode") or 0))
+        existing = (
+            self.by_id.get(app_id)
+            or (self.by_repo.get(repo_norm) if repo_norm else None)
+            or (self.by_pkg.get(pkg) if pkg and not pkg.startswith("github.") else None)
+            or (self.by_apk_url.get(apk_url) if apk_url and not apk_url.startswith("protected://") else None)
+            or (self.by_name_dev.get(title_dev) if title_dev[0] and title_dev[1] else None)
+        )
+        if existing is not None:
+            self.duplicates_blocked += 1
+            # Enrich canonical item without creating a duplicate card
+            if int(app.get("starsCount") or 0) > int(existing.get("starsCount") or 0):
+                existing["starsCount"] = app["starsCount"]
+            if not existing.get("screenshots") and app.get("screenshots"):
+                existing["screenshots"] = app["screenshots"]
+            if (not existing.get("iconUrl") or "avatars.githubusercontent.com" in existing.get("iconUrl", "")) and app.get("iconUrl"):
+                existing["iconUrl"] = app["iconUrl"]
+            return False
 
-        loc = a.get("localized") or {}
-        lang_key = "en-US" if "en-US" in loc else ("en" if "en" in loc else (next(iter(loc.keys())) if loc else ""))
-        loc_meta = loc.get(lang_key) if isinstance(loc.get(lang_key), dict) else {}
-
-        name = (loc_meta.get("name") or a.get("name") or pkg.split(".")[-1]).strip()
-        summary = (loc_meta.get("summary") or a.get("summary") or "").strip()
-        description = (loc_meta.get("description") or a.get("description") or summary).strip()
-        description = re.sub(r"<[^>]+>", " ", description)
-        description = re.sub(r"\s+", " ", description).strip()[:600]
-
-        if loc_meta.get("icon") and lang_key:
-            icon_url = f"{base_url}/{pkg}/{lang_key}/{loc_meta['icon']}"
-        elif a.get("icon"):
-            icon_url = f"{base_url}/icons-320/{a['icon']}"
-        else:
-            icon_url = ""
-
-        raw_screens = loc_meta.get("phoneScreenshots") or []
-        screenshots = [f"{base_url}/{pkg}/{lang_key}/phoneScreenshots/{s}" for s in raw_screens[:6]] if lang_key else []
-
-        fd_cats = a.get("categories") or []
-        mapped_cat_id = "utilities-tools"
-        for fc in fd_cats:
-            if fc in FDROID_CAT_MAP:
-                mapped_cat_id = FDROID_CAT_MAP[fc]
-                break
-        mapped_cat_id = refine_category(mapped_cat_id, name, summary)
-
-        perms_raw = best.get("uses-permission") or []
-        perms = []
-        for p in perms_raw:
-            pname = p[0] if isinstance(p, list) and p else (p if isinstance(p, str) else "")
-            if pname:
-                perms.append(pname.split(".")[-1])
-        perms = sorted(set(perms))[:20]
-
-        sha256 = str(best.get("hash") or ("0" * 64)).lower()
-        signer = str(best.get("signer") or ("0" * 64)).lower()
-        if not re.match(r"^[a-f0-9]{64}$", sha256):
-            sha256 = "0" * 64
-        if not re.match(r"^[a-f0-9]{64}$", signer):
-            signer = "0" * 64
-
-        variants = []
-        for vb in valid_builds[:5]:
-            abis = vb.get("nativecode") or []
-            abi_tag = abis[0] if len(abis) == 1 else "universal"
-            variants.append({
-                "name": vb["apkName"],
-                "apkUrl": f"{base_url}/{vb['apkName']}",
-                "sizeBytes": int(vb.get("size") or 0),
-                "abiTag": abi_tag,
-            })
-
-        source_url = a.get("sourceCode") or a.get("webSite") or ""
-        changelog = re.sub(r"<[^>]+>", " ", str(loc_meta.get("whatsNew") or "")).strip()[:400]
-
-        results.append({
-            "id": re.sub(r"[^a-z0-9_]+", "_", pkg.lower()).strip("_"),
-            "name": name[:80],
-            "packageName": pkg,
-            "tagline": (summary or description or f"Open-source Android app by {a.get('authorName') or repo_name}")[:115],
-            "description": description or summary,
-            "category": CATEGORY_NAMES[mapped_cat_id],
-            "_catId": mapped_cat_id,
-            "developer": (a.get("authorName") or repo_name).strip()[:60],
-            "devId": "",
-            "kycVerified": False,
-            "auditStatus": audit_status,
-            "isExorOriginal": False,
-            "isOfflineFirst": "INTERNET" not in perms,
-            "priceInr": 0,
-            "payoutUpi": "",
-            "escrowDays": 0,
-            "starsCount": 0,
-            "trustBadges": [audit_badge, "Real SHA-256", "Signed Cert"],
-            "latestVersion": str(best.get("versionName") or "1.0"),
-            "versionCode": int(best.get("versionCode") or 1),
-            "minSdk": int(best.get("minSdkVersion") or 21),
-            "apkSizeBytes": int(best.get("size") or 0),
-            "apkUrl": f"{base_url}/{best['apkName']}",
-            "sha256": sha256,
-            "signingCertSha256": signer,
-            "repoUrl": source_url,
-            "iconUrl": icon_url,
-            "screenshots": screenshots,
-            "variants": variants,
-            "permissions": perms,
-            "newPermissionsInUpdate": [],
-            "changelog": changelog,
-            "updatedAt": iso_from_epoch_ms(a.get("lastUpdated")),
-        })
-    print(f"Loaded {len(results)} APKs from {repo_name}")
-    return results
+        self.items.append(app)
+        if app_id:
+            self.by_id[app_id] = app
+        if repo_norm:
+            self.by_repo[repo_norm] = app
+        if pkg and not pkg.startswith("github."):
+            self.by_pkg[pkg] = app
+        if apk_url and not apk_url.startswith("protected://"):
+            self.by_apk_url[apk_url] = app
+        if title_dev[0] and title_dev[1]:
+            self.by_name_dev[title_dev] = app
+        return True
 
 
 def graphql_search(query: str, token: str, cursor: str | None = None) -> dict:
@@ -411,7 +254,7 @@ def graphql_search(query: str, token: str, cursor: str | None = None) -> dict:
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     if "errors" in data and not data.get("data"):
         raise RuntimeError(str(data["errors"]))
@@ -454,22 +297,25 @@ def pick_best_apk_asset(assets: list[dict]) -> dict | None:
 
 def is_likely_sdk_library(name: str, desc: str) -> bool:
     blob = f"{name} {desc}".lower()
-    sdk_markers = ("android library", "sdk", "ui library", "jetpack compose library", "gradle plugin", "demo library", "widget library")
+    sdk_markers = ("android library", "ui library", "jetpack compose library", "gradle plugin", "demo library", "widget library")
     app_markers = ("app", "player", "browser", "reader", "client", "manager", "downloader", "launcher", "wallet", "vault", "game")
-    if any(m in blob for m in sdk_markers) and not any(m in name.lower() for m in app_markers):
-        return True
-    return False
+    return any(m in blob for m in sdk_markers) and not any(m in name.lower() for m in app_markers)
 
 
 def extract_package_name(node: dict) -> str:
-    for key in ("appGradleKts", "appGradle", "androidGradleKts", "androidGradle"):
+    for key in ("appGradleKts", "appGradle", "flutterGradle"):
         blob = node.get(key)
         if blob and blob.get("text"):
             match = APP_ID_RE.search(blob["text"])
             if match:
                 pkg = match.group(1)
-                if "." in pkg and "$" not in pkg:
+                if "." in pkg and "$" not in pkg and not pkg.endswith(".test"):
                     return pkg
+    manifest = node.get("androidManifest")
+    if manifest and manifest.get("text"):
+        m = MANIFEST_PKG_RE.search(manifest["text"])
+        if m and "." in m.group(1):
+            return m.group(1)
     owner_repo = node["nameWithOwner"].lower().replace("-", "").replace("_", "")
     owner, repo = owner_repo.split("/", 1)
     return f"github.{owner}.{repo}"
@@ -500,7 +346,7 @@ def parse_version_code(tag: str) -> int:
     return min(999_999_999, major * 10_000 + minor * 100 + patch)
 
 
-def repo_to_store_app(node: dict, cat_id: str) -> dict | None:
+def repo_to_store_app(node: dict, hint_cat_id: str | None) -> dict | None:
     if not node or node.get("isArchived"):
         return None
     rel = node.get("latestRelease")
@@ -520,7 +366,21 @@ def repo_to_store_app(node: dict, cat_id: str) -> dict | None:
     tag = rel.get("tagName") or "1.0.0"
     stars = int(node.get("stargazerCount") or 0)
     clean_name = node["name"].replace("-", " ").replace("_", " ").strip()
-    refined_cat = refine_category(cat_id, clean_name, desc)
+    topic_cat_id = infer_topic_category(hint_cat_id, clean_name, desc)
+    tier_id = classify_star_tier(stars)
+
+    if stars < 50:
+        audit_status = "UNTRUSTED_LOW_STAR"
+        badges = ["⚠️ Untrusted (0–50★) • Own Risk", f"★ {stars}", "Unaudited GitHub"]
+    elif stars < 250:
+        audit_status = "GITHUB_INDIE"
+        badges = ["50–250★ Indie", f"★ {stars}", "GitHub Release"]
+    elif stars < 500:
+        audit_status = "GITHUB_TRUSTED"
+        badges = ["250–500★ Trusted", f"★ {stars}", "GitHub Release"]
+    else:
+        audit_status = "GITHUB_VERIFIED"
+        badges = ["500+★ Verified", f"★ {stars}", "GitHub Popular"]
 
     branch = (node.get("defaultBranchRef") or {}).get("name") or "main"
     if node.get("fastlaneIcon"):
@@ -552,21 +412,26 @@ def repo_to_store_app(node: dict, cat_id: str) -> dict | None:
         "id": safe_id,
         "name": clean_name[:80],
         "packageName": extract_package_name(node),
-        "tagline": desc[:115] if desc else f"Open-source Android app by {(node.get('owner') or {}).get('login', 'GitHub')}",
+        "tagline": (
+            f"⚠️ Untrusted ({stars}★) • Install at own risk — " + (desc[:85] if desc else clean_name)
+            if stars < 50
+            else (desc[:115] if desc else f"Open-source Android app by {(node.get('owner') or {}).get('login', 'GitHub')}")
+        ),
         "description": desc or f"Official GitHub Release from {full_name}.",
-        "category": CATEGORY_NAMES[refined_cat],
-        "_catId": refined_cat,
+        "category": CATEGORY_NAMES[topic_cat_id],
+        "_topicCatId": topic_cat_id,
+        "_tierId": tier_id,
         "developer": ((node.get("owner") or {}).get("login") or full_name.split("/")[0])[:60],
         "devId": "",
         "kycVerified": False,
-        "auditStatus": "GITHUB_INDEXED",
+        "auditStatus": audit_status,
         "isExorOriginal": False,
         "isOfflineFirst": False,
         "priceInr": 0,
         "payoutUpi": "",
         "escrowDays": 0,
         "starsCount": stars,
-        "trustBadges": ["GitHub Release", f"★ {stars}", "Zero Ads (FOSS)"],
+        "trustBadges": badges,
         "latestVersion": tag.lstrip("vV"),
         "versionCode": parse_version_code(tag),
         "minSdk": 24,
@@ -588,19 +453,17 @@ def repo_to_store_app(node: dict, cat_id: str) -> dict | None:
 def quality_score(app: dict) -> tuple:
     score = int(app.get("starsCount") or 0) * 10
     if not str(app.get("packageName", "")).startswith("github."):
-        score += 1800
+        score += 900
     screens = len(app.get("screenshots") or [])
     if screens >= 2:
-        score += 2200
+        score += 1200
     elif screens == 1:
-        score += 900
+        score += 500
     icon = app.get("iconUrl") or ""
     if icon and "avatars.githubusercontent.com" not in icon:
-        score += 1400
-    if app.get("auditStatus") in ("PASSED", "FDROID_VERIFIED", "IZZY_VERIFIED"):
-        score += 900
-    if app.get("updatedAt", "").startswith(("2025-", "2026-")):
         score += 700
+    if app.get("updatedAt", "").startswith(("2025-", "2026-")):
+        score += 400
     return (1 if app.get("isExorOriginal") else 0, score, app.get("updatedAt") or "")
 
 
@@ -609,34 +472,12 @@ def strip_internal_keys(app: dict) -> dict:
 
 
 def compact_search_entry(app: dict) -> dict:
-    return {
-        "id": app["id"],
-        "name": app["name"],
-        "packageName": app["packageName"],
-        "tagline": app.get("tagline", ""),
-        "category": app.get("category", "Utilities & Tools"),
-        "developer": app.get("developer", ""),
-        "kycVerified": app.get("kycVerified", False),
-        "auditStatus": app.get("auditStatus", "PASSED"),
-        "isExorOriginal": app.get("isExorOriginal", False),
-        "isOfflineFirst": app.get("isOfflineFirst", False),
-        "priceInr": app.get("priceInr", 0),
-        "payoutUpi": app.get("payoutUpi", ""),
-        "escrowDays": app.get("escrowDays", 0),
-        "starsCount": app.get("starsCount", 0),
-        "latestVersion": app.get("latestVersion", "1.0"),
-        "versionCode": app.get("versionCode", 1),
-        "minSdk": app.get("minSdk", 24),
-        "apkSizeBytes": app.get("apkSizeBytes", 0),
-        "apkUrl": app["apkUrl"],
-        "sha256": app.get("sha256", "0" * 64),
-        "signingCertSha256": app.get("signingCertSha256", "0" * 64),
-        "repoUrl": app.get("repoUrl", ""),
-        "iconUrl": app.get("iconUrl", ""),
-        "screenshots": (app.get("screenshots") or [])[:2],
-        "permissions": (app.get("permissions") or [])[:10],
-        "updatedAt": app.get("updatedAt", ""),
-    }
+    entry = strip_internal_keys(app)
+    entry["description"] = entry.get("description", "")[:160]
+    entry["changelog"] = ""
+    entry["screenshots"] = (entry.get("screenshots") or [])[:2]
+    entry["variants"] = (entry.get("variants") or [])[:2]
+    return entry
 
 
 def write_paginated_category(pages_dir: Path, cat_id: str, cat_name: str, apps: list[dict]) -> dict:
@@ -666,6 +507,7 @@ def write_paginated_category(pages_dir: Path, cat_id: str, cat_name: str, apps: 
 
 
 def main() -> int:
+    token = resolve_token()
     catalog_dir = Path(__file__).resolve().parents[1]
     catalog_path = catalog_dir / "catalog.json"
     pages_dir = catalog_dir / "pages"
@@ -674,134 +516,80 @@ def main() -> int:
         old_page.unlink()
 
     curated = json.loads(catalog_path.read_text(encoding="utf-8"))
-    exor_originals = []
+    registry = DeduplicateRegistry()
+
     for orig in curated.get("apps", []):
         copy = dict(orig)
-        copy["_catId"] = refine_category("utilities-tools", copy.get("name", ""), copy.get("category", ""))
-        exor_originals.append(copy)
+        copy["_topicCatId"] = infer_topic_category(None, copy.get("name", ""), copy.get("category", ""))
+        copy["_tierId"] = "tier-500-plus"
+        registry.register(copy)
 
-    by_pkg: dict[str, dict] = {}
-    by_repo: dict[str, dict] = {}
-
-    def register_app(app: dict):
-        pkg = app["packageName"]
-        existing = by_pkg.get(pkg)
-        if existing:
-            # Merge richer data without losing real SHA/signer matching apkUrl
-            if not existing.get("iconUrl") and app.get("iconUrl"):
-                existing["iconUrl"] = app["iconUrl"]
-            if not existing.get("screenshots") and app.get("screenshots"):
-                existing["screenshots"] = app["screenshots"]
-            if int(app.get("starsCount") or 0) > int(existing.get("starsCount") or 0):
-                existing["starsCount"] = app["starsCount"]
-            return
-        by_pkg[pkg] = app
-        rnorm = normalize_repo_url(app.get("repoUrl", ""))
-        if rnorm:
-            by_repo[rnorm] = app
-
-    for orig in exor_originals:
-        register_app(orig)
-
-    # 1. F-Droid Official Index
-    try:
-        fdroid_apps = parse_fdroid_index(
-            "F-Droid",
-            "https://f-droid.org/repo/index-v1.jar",
-            "https://f-droid.org/repo",
-            "F-Droid Verified",
-            "FDROID_VERIFIED",
-        )
-        for app in fdroid_apps:
-            register_app(app)
-    except Exception as exc:
-        print(f"F-Droid warning: {exc}", file=sys.stderr)
-
-    # 2. IzzyOnDroid Official Index
-    try:
-        izzy_apps = parse_fdroid_index(
-            "IzzyOnDroid",
-            "https://apt.izzysoft.de/fdroid/repo/index-v1.jar",
-            "https://apt.izzysoft.de/fdroid/repo",
-            "IzzyOnDroid Verified",
-            "IZZY_VERIFIED",
-        )
-        for app in izzy_apps:
-            register_app(app)
-    except Exception as exc:
-        print(f"IzzyOnDroid warning: {exc}", file=sys.stderr)
-
-    # 3. GitHub Android GraphQL Crawl + Star Enrichment
-    token = resolve_token()
-    if token:
-        existing_orig_repos = {normalize_repo_url(a.get("repoUrl", "")) for a in exor_originals}
-        for cat_id, queries in GITHUB_CATEGORY_QUERIES:
-            for q in queries:
-                try:
-                    print(f"GitHub query [{cat_id}]...", flush=True)
-                    res = graphql_search(q, token, None)
-                except Exception as exc:
-                    print(f"GitHub query warning ({cat_id}): {exc}", file=sys.stderr, flush=True)
+    for hint_cat, query, max_pages in GITHUB_QUERIES:
+        cursor = None
+        for page_i in range(max_pages):
+            try:
+                print(f"GitHub query: {query} (p{page_i + 1})", flush=True)
+                res = graphql_search(query, token, cursor)
+            except Exception as exc:
+                print(f"Query warning ({query}): {exc}", file=sys.stderr, flush=True)
+                break
+            for node in res.get("nodes") or []:
+                if not node:
                     continue
-                for node in res.get("nodes") or []:
-                    if not node:
-                        continue
-                    rnorm = normalize_repo_url(node.get("url") or "")
-                    if rnorm in existing_orig_repos:
-                        continue
-                    if rnorm and rnorm in by_repo:
-                        target = by_repo[rnorm]
-                        stars = int(node.get("stargazerCount") or 0)
-                        if stars > int(target.get("starsCount") or 0):
-                            target["starsCount"] = stars
-                            target["trustBadges"] = list(dict.fromkeys([f"★ {stars}"] + target.get("trustBadges", [])))
-                        continue
-                    gh_app = repo_to_store_app(node, cat_id)
-                    if gh_app:
-                        register_app(gh_app)
-    else:
-        print("Skipping GitHub GraphQL (no token); using F-Droid + IzzyOnDroid.", file=sys.stderr)
+                app = repo_to_store_app(node, hint_cat)
+                if app:
+                    registry.register(app)
+            page_info = res.get("pageInfo") or {}
+            if not page_info.get("hasNextPage"):
+                break
+            cursor = page_info.get("endCursor")
 
-    all_apps = list(by_pkg.values())
-    all_apps.sort(key=quality_score, reverse=True)
+    all_apps = sorted(registry.items, key=quality_score, reverse=True)
 
-    category_apps_map: dict[str, list[dict]] = {cid: [] for cid, _, _ in CATEGORY_DEFS}
+    category_apps_map: dict[str, list[dict]] = {cid: [] for cid, _, _ in ALL_CATEGORY_DEFS}
     for app in all_apps:
-        cid = app.get("_catId") or "utilities-tools"
-        if cid not in category_apps_map:
-            cid = "utilities-tools"
-        category_apps_map[cid].append(app)
+        tid = app.get("_tierId")
+        if tid in category_apps_map:
+            category_apps_map[tid].append(app)
+        cid = app.get("_topicCatId") or "utilities-tools"
+        if cid in category_apps_map:
+            category_apps_map[cid].append(app)
 
     category_summaries = []
-    for cid, cname, icon_key in CATEGORY_DEFS:
-        cat_list = sorted(category_apps_map[cid], key=quality_score, reverse=True)
+    for cid, cname, icon_key in ALL_CATEGORY_DEFS:
+        if cid == "tier-0-50":
+            # Sort 0-50 star indie releases by most recently updated first so 0-star fresh apps shine!
+            cat_list = sorted(category_apps_map[cid], key=lambda a: (a.get("updatedAt") or "", a.get("starsCount", 0)), reverse=True)
+        else:
+            cat_list = sorted(category_apps_map[cid], key=quality_score, reverse=True)
         summary = write_paginated_category(pages_dir, cid, cname, cat_list)
         summary["icon"] = icon_key
         category_summaries.append(summary)
         print(f"Category {cname}: {len(cat_list)} apps ({summary['pages']} pages)")
 
-    all_summary = write_paginated_category(pages_dir, "all", "All Store Apps", all_apps)
+    all_summary = write_paginated_category(pages_dir, "all", "All GitHub Apps", all_apps)
     all_summary["icon"] = "Apps"
 
-    # Build Play Store Home Feed (featured sliders + top charts + games + updated today + category strips)
-    non_games = [a for a in all_apps if a.get("_catId") != "games-emulators" and not a.get("isExorOriginal")]
+    non_games = [a for a in all_apps if a.get("_topicCatId") != "games-emulators" and not a.get("isExorOriginal")]
     games = category_apps_map["games-emulators"]
 
     featured_apps = [
         strip_internal_keys(a)
         for a in non_games
-        if a.get("screenshots") and a.get("iconUrl") and "avatars.githubusercontent.com" not in a.get("iconUrl", "")
+        if a.get("starsCount", 0) >= 50 and a.get("screenshots") and a.get("iconUrl")
     ][:12]
-    top_apps = [strip_internal_keys(a) for a in non_games[:30]]
+    if not featured_apps:
+        featured_apps = [strip_internal_keys(a) for a in non_games[:10]]
+    top_apps = [strip_internal_keys(a) for a in non_games if a.get("starsCount", 0) >= 250][:30]
     updated_recent = [
         strip_internal_keys(a)
         for a in sorted([a for a in all_apps if a.get("updatedAt")], key=lambda x: x.get("updatedAt", ""), reverse=True)[:30]
     ]
-    featured_games = [strip_internal_keys(a) for a in games if a.get("screenshots") and a.get("iconUrl")][:10]
+    featured_games = [strip_internal_keys(a) for a in games if a.get("screenshots")][:10] or [strip_internal_keys(a) for a in games[:8]]
     top_games = [strip_internal_keys(a) for a in games[:30]]
     category_rows = {
         cid: [strip_internal_keys(a) for a in category_apps_map[cid][:12]]
-        for cid, _, _ in CATEGORY_DEFS
+        for cid, _, _ in ALL_CATEGORY_DEFS
     }
 
     home_feed = {
@@ -815,12 +603,11 @@ def main() -> int:
     }
     (catalog_dir / "home_feed.json").write_text(json.dumps(home_feed, separators=(",", ":")), encoding="utf-8")
 
-    # Compact Search Index covering ALL apps in the store
     search_entries = [compact_search_entry(a) for a in all_apps]
     (catalog_dir / "search_index.json").write_text(json.dumps(search_entries, separators=(",", ":")), encoding="utf-8")
 
     index_payload = {
-        "storeVersion": int(curated.get("storeVersion", 3)) + 5,
+        "storeVersion": int(curated.get("storeVersion", 3)) + 10,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "totalIndexedApps": len(all_apps),
         "homeFeedUrl": f"{RAW_BASE}/home_feed.json",
@@ -828,7 +615,7 @@ def main() -> int:
         "categories": [all_summary] + category_summaries,
     }
     (catalog_dir / "index.json").write_text(json.dumps(index_payload, indent=2) + "\n", encoding="utf-8")
-    print(f"Done! Total Store Apps: {len(all_apps)} across {len(category_summaries)} categories.")
+    print(f"Done! Pure GitHub Apps: {len(all_apps)} (blocked {registry.duplicates_blocked} duplicates) across {len(category_summaries)} categories & star tiers.")
     return 0
 
 
