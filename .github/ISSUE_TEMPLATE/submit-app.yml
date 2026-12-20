@@ -1,0 +1,60 @@
+name: Submit App to ExorStore
+description: Submit your Android GitHub Release (.apk) for automated Anti-Scam audit and store listing
+title: "[App Submission] App Name (owner/repo)"
+labels: ["app-submission"]
+body:
+  - type: input
+    id: app_name
+    attributes:
+      label: App Name
+      placeholder: e.g. My Music Player
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub Repo
+      description: Public GitHub repository containing a published Release with an .apk file
+      placeholder: username/reponame
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Music & Audio
+        - Video & Media
+        - Utilities & Tools
+        - Privacy & Security
+        - Productivity & Notes
+        - Books & Manga
+        - Social & Clients
+        - Games & Emulators
+        - AI & Learning
+        - Camera & Photos
+        - Dev & Terminal
+        - Themes & Tweaks
+    validations:
+      required: true
+  - type: input
+    id: tagline
+    attributes:
+      label: Tagline
+      placeholder: One-line summary of your app
+    validations:
+      required: true
+  - type: input
+    id: price
+    attributes:
+      label: Price INR
+      description: Enter 0 for Free, or price in INR for Paid Escrow apps
+      value: "0"
+    validations:
+      required: true
+  - type: input
+    id: upi
+    attributes:
+      label: Payout UPI
+      description: Required only if Price INR > 0 (subject to KYC verification)
+      placeholder: yourname@ybl

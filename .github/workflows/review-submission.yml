@@ -1,0 +1,65 @@
+name: Automated App Submission Audit & Publish
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  review:
+    if: contains(github.event.issue.labels.*.name, 'app-submission')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run APK Anti-Scam Scanner & Optional Publish
+        id: audit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          APPROVE_SUBMISSION: ${{ github.event.action == 'labeled' && github.event.label.name == 'approved' }}
+        run: |
+          set +e
+          REPORT=$(python3 scripts/review_submission.py 2>&1)
+          STATUS=$?
+          {
+            echo 'report<<EOF_REPORT'
+            printf '%s\n' "$REPORT"
+            echo 'EOF_REPORT'
+          } >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Comment Audit Report on Issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: process.env.AUDIT_REPORT
+            });
+        env:
+          AUDIT_REPORT: ${{ steps.audit.outputs.report }}
+      - name: Commit & Close Issue if Approved
+        if: github.event.action == 'labeled' && github.event.label.name == 'approved'
+        run: |
+          git config user.name "ExorStore Catalog Bot"
+          git config user.email "bot@exorstore.local"
+          if ! git diff --quiet catalog.json; then
+            git add catalog.json
+            git commit -m "feat(catalog): publish approved submission #${{ github.event.issue.number }}"
+            git push
+          fi
+      - name: Close Approved Issue
+        if: github.event.action == 'labeled' && github.event.label.name == 'approved'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed'
+            });
