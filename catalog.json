@@ -1,6 +1,6 @@
 {
-  "storeVersion": 3,
-  "generatedAt": "2026-12-20T16:50:00Z",
+  "storeVersion": 4,
+  "generatedAt": "2026-12-20T19:50:04.039055+00:00",
   "escrowPolicy": {
     "escrowHoldDays": 7,
     "instantRefundHours": 2,
@@ -14,7 +14,7 @@
       "tagline": "Ad-free Liquid Glass Music & Video Player with Synced Lyrics",
       "description": "Ad-free YouTube Music & Video player built with Media3, SponsorBlock auto-skip, LRCLib synced lyrics, 5-band EQ, PiP, and Bluetooth speaker battery tracker.",
       "category": "Music & Audio",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -23,7 +23,12 @@
       "priceInr": 0,
       "payoutUpi": "",
       "escrowDays": 0,
-      "trustBadges": ["Zero Ads", "No Trackers", "Cert Pinned", "Exor Original"],
+      "trustBadges": [
+        "Zero Ads",
+        "No Trackers",
+        "Cert Pinned",
+        "Exor Original"
+      ],
       "latestVersion": "2.8.3",
       "versionCode": 13,
       "minSdk": 26,
@@ -33,7 +38,13 @@
       "signingCertSha256": "999e358f495b58c14570a3c550c64fc15eadbd3456505438d846ff2b03b49867",
       "repoUrl": "https://github.com/ExorCiist/YuMusic",
       "iconUrl": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/assets/icons/yumusic.png",
-      "permissions": ["INTERNET", "ACCESS_NETWORK_STATE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "POST_NOTIFICATIONS", "BLUETOOTH_CONNECT"],
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "POST_NOTIFICATIONS",
+        "BLUETOOTH_CONNECT"
+      ],
       "newPermissionsInUpdate": [],
       "changelog": "v2.8.3: Fixed audio-only track switching slot bug, race conditions & added Bluetooth speaker backup tracker.",
       "updatedAt": "2026-12-19T15:59:12Z"
@@ -45,7 +56,7 @@
       "tagline": "100% Offline 4K GPU Shader Video Player & 32-bit DSP",
       "description": "Zero-internet-permission offline video player with OpenGL ES color grading, 10-band parametric EQ, dual subtitles, GIF/M4A studio, and Decoy PIN private vault.",
       "category": "Video & Media",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -54,7 +65,12 @@
       "priceInr": 0,
       "payoutUpi": "",
       "escrowDays": 0,
-      "trustBadges": ["100% Offline", "Zero Ads", "Cert Pinned", "Exor Original"],
+      "trustBadges": [
+        "100% Offline",
+        "Zero Ads",
+        "Cert Pinned",
+        "Exor Original"
+      ],
       "latestVersion": "4.0",
       "versionCode": 4,
       "minSdk": 24,
@@ -64,7 +80,10 @@
       "signingCertSha256": "632b8e3a6d6beeb423451a4188fb8335d682f82252cd1fc8d51f5e48161e00b7",
       "repoUrl": "https://github.com/ExorCiist/VastraX-Player",
       "iconUrl": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/assets/icons/vastrax-player.png",
-      "permissions": ["READ_MEDIA_VIDEO", "READ_MEDIA_AUDIO"],
+      "permissions": [
+        "READ_MEDIA_VIDEO",
+        "READ_MEDIA_AUDIO"
+      ],
       "newPermissionsInUpdate": [],
       "changelog": "v4.0: Optimized 4K 60fps MKV seek engine, OpenGL color grading, and Decoy PIN vault.",
       "updatedAt": "2026-12-11T17:11:29Z"
@@ -76,7 +95,7 @@
       "tagline": "100% Offline Wi-Fi Direct & Browser File Transfer",
       "description": "High-speed offline peer-to-peer file transfer with QR connect, ZBP2 pause/resume CRC32 streaming, built-in PC/iPhone HTTP share, and Hindi/English UI.",
       "category": "Utilities",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -85,7 +104,12 @@
       "priceInr": 0,
       "payoutUpi": "",
       "escrowDays": 0,
-      "trustBadges": ["100% Offline", "Zero Ads", "CRC32 Safe", "Exor Original"],
+      "trustBadges": [
+        "100% Offline",
+        "Zero Ads",
+        "CRC32 Safe",
+        "Exor Original"
+      ],
       "latestVersion": "1.0",
       "versionCode": 1,
       "minSdk": 24,
@@ -95,7 +119,12 @@
       "signingCertSha256": "496d869a4cc5fad1b08817d2a042b6ad82ea40da489e3bc2a7db69262bbb0dd6",
       "repoUrl": "https://github.com/ExorCiist/ZapBeam",
       "iconUrl": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/assets/icons/zapbeam.png",
-      "permissions": ["ACCESS_WIFI_STATE", "CHANGE_WIFI_STATE", "NEARBY_WIFI_DEVICES", "CAMERA"],
+      "permissions": [
+        "ACCESS_WIFI_STATE",
+        "CHANGE_WIFI_STATE",
+        "NEARBY_WIFI_DEVICES",
+        "CAMERA"
+      ],
       "newPermissionsInUpdate": [],
       "changelog": "ZBP2 byte-offset resume, 5 anime themes, and instant browser HTTP share.",
       "updatedAt": "2026-12-07T17:30:24Z"
@@ -107,7 +136,7 @@
       "tagline": "Offline Coding, GitHub Actions & Voice Viva in Hinglish",
       "description": "Learn coding, GitHub Actions YAML, APK builds, and AI app fundamentals offline in Hinglish with 28 lessons, 11 Practice Lab tools, and Voice Viva exams.",
       "category": "Learning",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -116,7 +145,12 @@
       "priceInr": 0,
       "payoutUpi": "",
       "escrowDays": 0,
-      "trustBadges": ["Open Source", "100% Offline", "Zero Ads", "Exor Original"],
+      "trustBadges": [
+        "Open Source",
+        "100% Offline",
+        "Zero Ads",
+        "Exor Original"
+      ],
       "latestVersion": "1.0",
       "versionCode": 1,
       "minSdk": 24,
@@ -126,7 +160,9 @@
       "signingCertSha256": "f7109d93e3955c50afe6086a05577370404fccfd2391798a25de8612d4ce3506",
       "repoUrl": "https://github.com/ExorCiist/Codeforge-Academy-",
       "iconUrl": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/assets/icons/codeforge-academy.png",
-      "permissions": ["RECORD_AUDIO"],
+      "permissions": [
+        "RECORD_AUDIO"
+      ],
       "newPermissionsInUpdate": [],
       "changelog": "11 hands-on lab tools, Voice Viva scoring, and automated CI/CD APK release.",
       "updatedAt": "2026-12-16T09:14:34Z"
@@ -138,7 +174,7 @@
       "tagline": "Clothing Shop POS, True Margin, Galla & Udhaar Suite",
       "description": "Complete garment retail management app with Liquid Glass UI, True Margin Calculator, Galla closing, Rent/Udhaar reminders, and tailoring/dry-clean tracking.",
       "category": "Shop & Business",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -147,7 +183,12 @@
       "priceInr": 599,
       "payoutUpi": "6350152220@ybl",
       "escrowDays": 7,
-      "trustBadges": ["Escrow Protected", "KYC Verified", "Zero Ads", "Exor Original"],
+      "trustBadges": [
+        "Escrow Protected",
+        "KYC Verified",
+        "Zero Ads",
+        "Exor Original"
+      ],
       "latestVersion": "1.9.7",
       "versionCode": 20,
       "minSdk": 24,
@@ -157,7 +198,11 @@
       "signingCertSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "repoUrl": "https://github.com/ExorCiist/Vastra-retailer-",
       "iconUrl": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/assets/icons/vastra-retail.png",
-      "permissions": ["INTERNET", "ACCESS_NETWORK_STATE", "POST_NOTIFICATIONS"],
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "POST_NOTIFICATIONS"
+      ],
       "newPermissionsInUpdate": [],
       "changelog": "v1.9.7: Added Liquid Glass floating pill theme, True Margin safeguards, and Gradle 9.9.4 release optimization.",
       "updatedAt": "2026-12-19T06:57:53Z"
@@ -169,7 +214,7 @@
       "tagline": "Zero-Ad, Escrow-Protected Liquid Glass Android App Store",
       "description": "Verified multi-source Android app store featuring Exor Originals, F-Droid, IzzyOnDroid, and GitHub releases with anti-scam SHA-256 verification and offline Wi-Fi Beam.",
       "category": "Utilities & Tools",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -178,19 +223,38 @@
       "priceInr": 0,
       "payoutUpi": "",
       "escrowDays": 0,
-      "trustBadges": ["Zero Ads", "Cert Pinned", "Exor Original"],
-      "latestVersion": "1.1.0",
-      "versionCode": 110,
+      "trustBadges": [
+        "Zero Ads",
+        "Cert Pinned",
+        "Exor Original"
+      ],
+      "latestVersion": "1.2.0",
+      "versionCode": 120,
       "minSdk": 24,
-      "apkSizeBytes": 3435865,
+      "apkSizeBytes": 3485205,
       "apkUrl": "https://github.com/ExorCiist/ExorStore-Releases/releases/download/exorstore-latest/ExorStore.apk",
-      "sha256": "7b14ea005fe24758423c6ec154b32bb2ed042330b693e4f431b404c7edbeb46f",
+      "sha256": "17b301f72d4a318ce18669687e700ea13cae783a77e2a2c912d0233d8de7e591",
       "signingCertSha256": "6fa8a29d57d98b507684e34fc046fb609c67c1d9158923f538237345de64fc77",
       "repoUrl": "https://github.com/ExorCiist/ExorStore-Releases",
       "iconUrl": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/assets/icons/exorstore.png",
-      "permissions": ["INTERNET", "ACCESS_NETWORK_STATE", "REQUEST_INSTALL_PACKAGES", "POST_NOTIFICATIONS", "USE_BIOMETRIC"],
+      "permissions": [
+        "ACCESS_NETWORK_STATE",
+        "ACCESS_WIFI_STATE",
+        "API_V23",
+        "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "FOREGROUND_SERVICE",
+        "INTERNET",
+        "POST_NOTIFICATIONS",
+        "QUERY_ALL_PACKAGES",
+        "RECEIVE_BOOT_COMPLETED",
+        "REQUEST_DELETE_PACKAGES",
+        "REQUEST_INSTALL_PACKAGES",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "WAKE_LOCK"
+      ],
       "newPermissionsInUpdate": [],
-      "changelog": "ExorStore Signed Release APK with Turbo Downloader, Shizuku Silent Install, and X-Ray Scanner.",
+      "changelog": "ExorStore v1.1.0 Signed Release APK",
       "updatedAt": "2026-12-20T18:52:36Z"
     }
   ]
