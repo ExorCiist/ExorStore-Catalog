@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ExorStore — Zero-Ad, Escrow-Protected Android App Store</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.22);
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --gold: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(34, 197, 94, 0.16), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 18px 64px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .hero {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 26px;
+      backdrop-filter: blur(18px);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--green);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    h1 { font-size: clamp(30px, 6vw, 48px); margin: 14px 0 10px; letter-spacing: -0.03em; }
+    p.lead { color: var(--muted); max-width: 640px; margin: 0 auto 24px; line-height: 1.55; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 26px;
+      border-radius: 999px;
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #22c55e); color: #05111c; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    footer { text-align: center; color: var(--muted); margin-top: 32px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="badge">Zero Ads • 727+ GitHub Apps • Escrow Shield</span>
+      <h1>ExorStore</h1>
+      <p class="lead">
+        A luxury Liquid Glass Android App Store for ad-free open-source &amp; indie apps.
+        Built-in Tracker X-Ray, SHA-256 &amp; Cert Pinning, Turbo Resume Downloader, Shizuku Silent Installs, and 7-Day Escrow protection.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/ExorCiist/ExorStore-Releases/releases/download/exorstore-latest/ExorStore.apk">Download ExorStore.apk</a>
+        <a class="btn btn-ghost" href="https://github.com/ExorCiist/ExorStore-Catalog/issues/new?template=submit-app.yml">Submit Your App</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>12 Categories + Live GitHub</h3>
+        <p>Browse 727+ pre-indexed Android APK apps with instant Load More pagination or search all of GitHub live.</p>
+      </div>
+      <div class="card">
+        <h3>Tracker &amp; Permission X-Ray</h3>
+        <p>Scans APKs before install for hidden Ad/Analytics SDKs, signing key swaps, and newly added permissions.</p>
+      </div>
+      <div class="card">
+        <h3>Anti-Scam Escrow + ExorLicense</h3>
+        <p>Gateway HMAC auto-verification, 7-day developer payout hold, 2-hour buyer refund guarantee, and ECDSA offline receipts.</p>
+      </div>
+      <div class="card">
+        <h3>Offline Beam &amp; Starter Packs</h3>
+        <p>Share free apps or multi-app Starter Packs offline over local Wi-Fi QR codes with zero mobile data.</p>
+      </div>
+    </section>
+
+    <footer>
+      Crafted by Nasir Mohammad • Presented by Rawat Collection • MIT License
+    </footer>
+  </div>
+</body>
+</html>

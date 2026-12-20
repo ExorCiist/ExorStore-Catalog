@@ -162,6 +162,11 @@ query($q: String!, $cursor: String) {
         owner { login avatarUrl(size: 160) }
         defaultBranchRef { name }
         fastlaneIcon: object(expression: "HEAD:fastlane/metadata/android/en-US/images/icon.png") { oid }
+        fastlaneScreens: object(expression: "HEAD:fastlane/metadata/android/en-US/images/phoneScreenshots") {
+          ... on Tree {
+            entries { name type }
+          }
+        }
         appGradleKts: object(expression: "HEAD:app/build.gradle.kts") { ... on Blob { text } }
         appGradle: object(expression: "HEAD:app/build.gradle") { ... on Blob { text } }
         latestRelease {
@@ -271,6 +276,53 @@ def resolve_icon_url(node: dict) -> str:
     return (node.get("owner") or {}).get("avatarUrl") or ""
 
 
+def resolve_screenshots(node: dict) -> list[str]:
+    tree = node.get("fastlaneScreens") or {}
+    entries = tree.get("entries") or []
+    branch_ref = node.get("defaultBranchRef") or {}
+    branch = branch_ref.get("name")
+    if not entries or not branch:
+        return []
+    imgs = [
+        e["name"]
+        for e in entries
+        if e.get("type") == "blob" and str(e.get("name", "")).lower().endswith((".png", ".jpg", ".jpeg", ".webp"))
+    ]
+    imgs.sort()
+    return [
+        f"https://raw.githubusercontent.com/{node['nameWithOwner']}/{branch}/fastlane/metadata/android/en-US/images/phoneScreenshots/{img}"
+        for img in imgs[:6]
+    ]
+
+
+def detect_abi_tag(filename: str) -> str:
+    low = filename.lower()
+    if "universal" in low or "all-arch" in low or "fat" in low:
+        return "universal"
+    if "arm64" in low or "aarch64" in low:
+        return "arm64-v8a"
+    if "armeabi" in low:
+        return "armeabi-v7a"
+    if "x86_64" in low:
+        return "x86_64"
+    if "x86" in low:
+        return "x86"
+    return "universal"
+
+
+def extract_variants(assets: list[dict]) -> list[dict]:
+    apks = [a for a in assets if str(a.get("name", "")).lower().endswith(".apk")]
+    return [
+        {
+            "name": a["name"],
+            "apkUrl": a["downloadUrl"],
+            "sizeBytes": int(a.get("size") or 0),
+            "abiTag": detect_abi_tag(a["name"]),
+        }
+        for a in apks[:8]
+    ]
+
+
 def parse_version_code(tag: str) -> int:
     digits = [int(re.sub(r"\D", "", p)) for p in tag.lstrip("vV").split(".") if re.sub(r"\D", "", p)]
     if not digits:
@@ -326,6 +378,8 @@ def repo_to_store_app(node: dict, category_name: str) -> dict | None:
         "signingCertSha256": "0" * 64,
         "repoUrl": node["url"],
         "iconUrl": resolve_icon_url(node),
+        "screenshots": resolve_screenshots(node),
+        "variants": extract_variants(assets),
         "permissions": [],
         "newPermissionsInUpdate": [],
         "changelog": changelog,
