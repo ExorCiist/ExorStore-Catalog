@@ -21,7 +21,7 @@ jobs:
         run: |
           git config user.name "ExorStore Catalog Bot"
           git config user.email "bot@exorstore.local"
-          git add index.json pages/
+          git add index.json home_feed.json search_index.json pages/
           if ! git diff --cached --quiet; then
             git commit -m "chore(index): refresh 12-category GitHub Android APK pages"
             git push
