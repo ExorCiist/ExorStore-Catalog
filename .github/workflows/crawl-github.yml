@@ -1,0 +1,30 @@
+name: Crawl GitHub Android APK Categories (Daily)
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crawl 12 Android Categories via GraphQL
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/crawl_github_android.py
+      - name: Commit Updated Index & Pages
+        run: |
+          git config user.name "ExorStore Catalog Bot"
+          git config user.email "bot@exorstore.local"
+          git add index.json pages/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(index): refresh 12-category GitHub Android APK pages"
+            git push
+          else
+            echo "Index up to date."
+          fi
