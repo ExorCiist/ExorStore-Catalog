@@ -30,6 +30,7 @@ CATEGORIES = [
             "topic:android music player stars:>200",
             "topic:android audio OR podcast OR youtube-music stars:20..200",
             "topic:android equalizer OR radio OR mp3 stars:>15",
+            "topic:android music OR audio stars:>=15 sort:updated",
         ],
     ),
     (
@@ -40,6 +41,7 @@ CATEGORIES = [
             "topic:android video player OR youtube stars:>200",
             "topic:android iptv OR anime OR jellyfin OR streaming stars:20..200",
             "topic:android media-player OR stremio stars:>15",
+            "topic:android video OR player OR anime stars:>=15 sort:updated",
         ],
     ),
     (
@@ -49,6 +51,7 @@ CATEGORIES = [
         [
             "topic:android vpn OR adblock OR dns OR firewall stars:>150",
             "topic:android password-manager OR authenticator OR vault stars:15..200",
+            "topic:android privacy OR vpn OR security stars:>=15 sort:updated",
         ],
     ),
     (
@@ -58,6 +61,7 @@ CATEGORIES = [
         [
             "topic:android file-manager OR launcher OR keyboard stars:>150",
             "topic:android utility OR calculator OR cleaner OR clock stars:20..200",
+            "topic:android utility OR launcher OR file-manager stars:>=15 sort:updated",
         ],
     ),
     (
@@ -67,6 +71,7 @@ CATEGORIES = [
         [
             "topic:android notes OR markdown OR todo OR calendar stars:>150",
             "topic:android pdf OR scanner OR habit-tracker OR tasks stars:15..200",
+            "topic:android notes OR productivity OR todo stars:>=15 sort:updated",
         ],
     ),
     (
@@ -76,6 +81,7 @@ CATEGORIES = [
         [
             "topic:android manga OR tachiyomi OR mihon OR comic stars:>100",
             "topic:android epub OR ebook OR reader OR novel stars:15..150",
+            "topic:android manga OR reader OR ebook stars:>=15 sort:updated",
         ],
     ),
     (
@@ -85,6 +91,7 @@ CATEGORIES = [
         [
             "topic:android telegram OR reddit OR mastodon OR rss stars:>150",
             "topic:android bluesky OR matrix OR fediverse OR client stars:15..200",
+            "topic:android client OR rss OR social stars:>=15 sort:updated",
         ],
     ),
     (
@@ -94,6 +101,7 @@ CATEGORIES = [
         [
             "topic:android emulator OR retro OR game stars:>200",
             "topic:android chess OR puzzle OR 2048 OR game stars:20..200",
+            "topic:android game OR emulator stars:>=15 sort:updated",
         ],
     ),
     (
@@ -103,6 +111,7 @@ CATEGORIES = [
         [
             "topic:android ai OR llm OR chatgpt OR gemini OR ollama stars:>100",
             "topic:android flashcard OR translate OR dictionary OR learning stars:15..200",
+            "topic:android ai OR llm OR learning stars:>=15 sort:updated",
         ],
     ),
     (
@@ -112,6 +121,7 @@ CATEGORIES = [
         [
             "topic:android camera OR gallery OR photo-editor stars:>100",
             "topic:android wallpaper OR gcam OR image-viewer stars:15..200",
+            "topic:android camera OR gallery OR wallpaper stars:>=15 sort:updated",
         ],
     ),
     (
@@ -121,6 +131,7 @@ CATEGORIES = [
         [
             "topic:android terminal OR termux OR ssh OR git OR adb stars:>100",
             "topic:android code-editor OR developer OR json stars:15..150",
+            "topic:android terminal OR developer OR git stars:>=15 sort:updated",
         ],
     ),
     (
@@ -130,6 +141,7 @@ CATEGORIES = [
         [
             "topic:android shizuku OR lsposed OR magisk OR material-you stars:>150",
             "topic:android icon-pack OR widget OR theme OR customization stars:15..200",
+            "topic:android theme OR widget OR shizuku stars:>=15 sort:updated",
         ],
     ),
 ]
