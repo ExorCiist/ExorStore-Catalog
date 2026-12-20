@@ -1,6 +1,6 @@
 {
-  "storeVersion": 4,
-  "generatedAt": "2026-12-20T20:31:47.761826+00:00",
+  "storeVersion": 5,
+  "generatedAt": "2026-12-20T20:56:05.535823+00:00",
   "escrowPolicy": {
     "escrowHoldDays": 7,
     "instantRefundHours": 2,
@@ -14,7 +14,7 @@
       "tagline": "Ad-free Liquid Glass Music & Video Player with Synced Lyrics",
       "description": "Ad-free YouTube Music & Video player built with Media3, SponsorBlock auto-skip, LRCLib synced lyrics, 5-band EQ, PiP, and Bluetooth speaker battery tracker.",
       "category": "Music & Audio",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -56,7 +56,7 @@
       "tagline": "100% Offline 4K GPU Shader Video Player & 32-bit DSP",
       "description": "Zero-internet-permission offline video player with OpenGL ES color grading, 10-band parametric EQ, dual subtitles, GIF/M4A studio, and Decoy PIN private vault.",
       "category": "Video & Media",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -95,7 +95,7 @@
       "tagline": "100% Offline Wi-Fi Direct & Browser File Transfer",
       "description": "High-speed offline peer-to-peer file transfer with QR connect, ZBP2 pause/resume CRC32 streaming, built-in PC/iPhone HTTP share, and Hindi/English UI.",
       "category": "Utilities",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -136,7 +136,7 @@
       "tagline": "Offline Coding, GitHub Actions & Voice Viva in Hinglish",
       "description": "Learn coding, GitHub Actions YAML, APK builds, and AI app fundamentals offline in Hinglish with 28 lessons, 11 Practice Lab tools, and Voice Viva exams.",
       "category": "Learning",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -174,7 +174,7 @@
       "tagline": "Clothing Shop POS, True Margin, Galla & Udhaar Suite",
       "description": "Complete garment retail management app with Liquid Glass UI, True Margin Calculator, Galla closing, Rent/Udhaar reminders, and tailoring/dry-clean tracking.",
       "category": "Shop & Business",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -214,7 +214,7 @@
       "tagline": "Zero-Ad, Escrow-Protected Liquid Glass Android App Store",
       "description": "Verified pure-GitHub Android app store featuring Exor Originals and star-tiered GitHub releases (500+, 250-500, 50-250, and 0-50 Untrusted) with anti-scam SHA-256 verification and offline Wi-Fi Beam.",
       "category": "Utilities & Tools",
-      "developer": "Nasir Mohammad • Rawat Collection",
+      "developer": "Nasir Mohammad \u2022 Rawat Collection",
       "devId": "dev_nasir_rawat",
       "kycVerified": true,
       "auditStatus": "PASSED",
@@ -254,8 +254,8 @@
         "WAKE_LOCK"
       ],
       "newPermissionsInUpdate": [],
-      "changelog": "v1.3.0: Pure GitHub star-tiered catalog (0-50★ Untrusted Own Risk to 500+★ Verified), duplicate blocker, UI/filter fixes & Luxury Obsidian Glass.",
-      "updatedAt": "2026-12-20T20:31:00Z"
+      "changelog": "ExorStore v1.1.0 Signed Release APK",
+      "updatedAt": "2026-12-20T18:52:36Z"
     }
   ]
 }
