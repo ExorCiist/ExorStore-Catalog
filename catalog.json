@@ -1,6 +1,6 @@
 {
-  "storeVersion": 6,
-  "generatedAt": "2026-12-20T18:17:59.383171+00:00",
+  "storeVersion": 7,
+  "generatedAt": "2026-12-20T18:52:54.041346+00:00",
   "escrowPolicy": {
     "escrowHoldDays": 7,
     "instantRefundHours": 2,
@@ -223,27 +223,33 @@
         "Cert Pinned",
         "Exor Original"
       ],
-      "latestVersion": "1.0.4",
-      "versionCode": 104,
+      "latestVersion": "1.1.0",
+      "versionCode": 110,
       "minSdk": 24,
-      "apkSizeBytes": 2544977,
-      "apkUrl": "https://github.com/ExorCiist/ExorStore-Releases/releases/download/exorstore-v1.0.4/ExorStore.apk",
-      "sha256": "383699c889e998241dc0256ef8cfcc1bc0f720a167c1c9939832e6e743324474",
+      "apkSizeBytes": 3435865,
+      "apkUrl": "https://github.com/ExorCiist/ExorStore-Releases/releases/download/exorstore-latest/ExorStore.apk",
+      "sha256": "7b14ea005fe24758423c6ec154b32bb2ed042330b693e4f431b404c7edbeb46f",
       "signingCertSha256": "6fa8a29d57d98b507684e34fc046fb609c67c1d9158923f538237345de64fc77",
       "repoUrl": "https://github.com/ExorCiist/ExorStore-Releases",
       "permissions": [
         "ACCESS_NETWORK_STATE",
         "ACCESS_WIFI_STATE",
+        "API_V23",
         "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "FOREGROUND_SERVICE",
         "INTERNET",
         "POST_NOTIFICATIONS",
         "QUERY_ALL_PACKAGES",
+        "RECEIVE_BOOT_COMPLETED",
         "REQUEST_DELETE_PACKAGES",
-        "REQUEST_INSTALL_PACKAGES"
+        "REQUEST_INSTALL_PACKAGES",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "WAKE_LOCK"
       ],
       "newPermissionsInUpdate": [],
-      "changelog": "ExorStore v1.0.4: Persistent Release Keystore signing (seamless future updates), flagship Liquid Glass Shield logo, and Developer Submit Your App review flow.",
-      "updatedAt": "2026-12-20T18:17:45Z"
+      "changelog": "ExorStore v1.1.0 Signed Release APK",
+      "updatedAt": "2026-12-20T18:52:36Z"
     }
   ]
 }
