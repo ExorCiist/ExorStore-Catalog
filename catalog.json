@@ -1,6 +1,6 @@
 {
-  "storeVersion": 5,
-  "generatedAt": "2026-12-20T20:56:05.535823+00:00",
+  "storeVersion": 6,
+  "generatedAt": "2026-12-21T03:11:27.775112+00:00",
   "escrowPolicy": {
     "escrowHoldDays": 7,
     "instantRefundHours": 2,
