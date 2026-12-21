@@ -51,32 +51,43 @@ TOPIC_CATEGORY_DEFS = [
 ALL_CATEGORY_DEFS = STAR_TIER_DEFS + TOPIC_CATEGORY_DEFS
 CATEGORY_NAMES = {cid: cname for cid, cname, _ in ALL_CATEGORY_DEFS}
 
-# Explicit GitHub queries covering all 4 star brackets + functional Android topics
+# Explicit GitHub queries covering granular star brackets + untagged & multiplatform Android APKs
 GITHUB_QUERIES = [
-    # 500+ Stars
-    (None, "topic:android stars:>=500 sort:stars", 3),
-    (None, "topic:android stars:>=500 sort:updated", 2),
-    # 250-500 Stars
-    (None, "topic:android stars:250..499 sort:stars", 3),
-    (None, "topic:android stars:250..499 sort:updated", 2),
-    (None, "android apk stars:250..499 sort:stars", 1),
-    # 50-250 Stars
-    (None, "topic:android stars:50..249 sort:stars", 3),
-    (None, "topic:android stars:50..249 sort:updated", 2),
-    (None, "android apk stars:50..249 sort:updated", 1),
+    # 500+ Stars (sub-sliced deeply)
+    (None, "topic:android stars:>=2000 sort:stars", 3),
+    (None, "topic:android stars:1000..1999 sort:stars", 3),
+    (None, "topic:android stars:500..999 sort:stars", 4),
+    (None, "topic:android stars:>=500 sort:updated", 3),
+    # 250-500 Stars (fine slices so 435★ YMusicV4 & peers aren't missed!)
+    (None, "topic:android stars:400..499 sort:stars", 3),
+    (None, "topic:android stars:320..399 sort:stars", 3),
+    (None, "topic:android stars:250..319 sort:stars", 3),
+    (None, "topic:android stars:250..499 sort:updated", 3),
+    # 50-250 Stars (fine slices)
+    (None, "topic:android stars:150..249 sort:stars", 3),
+    (None, "topic:android stars:90..149 sort:stars", 3),
+    (None, "topic:android stars:50..89 sort:stars", 3),
+    (None, "topic:android stars:50..249 sort:updated", 3),
     # 0-50 Stars (Untrusted — gives 0-star indie apps an automatic place in the store!)
-    (None, "topic:android stars:0..49 sort:updated", 3),
-    (None, "topic:android stars:0..15 sort:updated", 2),
-    (None, "android apk release stars:0..49 sort:updated", 2),
+    (None, "topic:android stars:25..49 sort:updated", 3),
+    (None, "topic:android stars:10..24 sort:updated", 3),
+    (None, "topic:android stars:1..9 sort:updated", 3),
+    (None, "topic:android stars:0..49 sort:updated", 4),
+    (None, "topic:android stars:0..15 sort:updated", 3),
+    # Untagged & Kotlin Multiplatform / Flutter Android APK discovery
+    (None, "\"android\" \"apk\" stars:>=150 sort:stars", 3),
+    (None, "\"android\" \"kotlin multiplatform\" stars:>=50 sort:stars", 2),
+    (None, "\"android\" \"flutter\" \"apk\" stars:>=50 sort:stars", 2),
     # Functional topic coverage across all star counts
-    ("music-audio", "topic:android music OR audio OR player stars:>=5 sort:stars", 2),
-    ("video-media", "topic:android video OR youtube OR anime OR iptv stars:>=5 sort:stars", 2),
-    ("privacy-security", "topic:android vpn OR adblock OR privacy OR password stars:>=5 sort:stars", 2),
-    ("utilities-tools", "topic:android file-manager OR launcher OR keyboard OR utility stars:>=5 sort:stars", 2),
-    ("productivity-notes", "topic:android notes OR pdf OR markdown OR todo stars:>=5 sort:stars", 2),
-    ("books-manga", "topic:android manga OR tachiyomi OR ebook OR reader stars:>=5 sort:stars", 2),
+    ("music-audio", "topic:android music OR audio OR player stars:>=5 sort:stars", 3),
+    ("music-audio", "android youtube music player stars:>=50 sort:stars", 2),
+    ("video-media", "topic:android video OR youtube OR anime OR iptv stars:>=5 sort:stars", 3),
+    ("privacy-security", "topic:android vpn OR adblock OR privacy OR password stars:>=5 sort:stars", 3),
+    ("utilities-tools", "topic:android file-manager OR launcher OR keyboard OR utility stars:>=5 sort:stars", 3),
+    ("productivity-notes", "topic:android notes OR pdf OR markdown OR todo stars:>=5 sort:stars", 3),
+    ("books-manga", "topic:android manga OR tachiyomi OR ebook OR reader stars:>=5 sort:stars", 3),
     ("social-clients", "topic:android telegram OR reddit OR mastodon OR client stars:>=5 sort:stars", 2),
-    ("games-emulators", "topic:android emulator OR game OR retro OR chess stars:>=5 sort:stars", 2),
+    ("games-emulators", "topic:android emulator OR game OR retro OR chess stars:>=5 sort:stars", 3),
     ("ai-learning", "topic:android ai OR llm OR chatgpt OR translate OR learning stars:>=5 sort:stars", 2),
     ("camera-photos", "topic:android camera OR gallery OR photo OR wallpaper stars:>=5 sort:stars", 2),
     ("dev-terminal", "topic:android terminal OR termux OR ssh OR adb stars:>=5 sort:stars", 2),
@@ -105,14 +116,18 @@ query($q: String!, $cursor: String) {
         }
         appGradleKts: object(expression: "HEAD:app/build.gradle.kts") { ... on Blob { text } }
         appGradle: object(expression: "HEAD:app/build.gradle") { ... on Blob { text } }
+        composeAppGradleKts: object(expression: "HEAD:composeApp/build.gradle.kts") { ... on Blob { text } }
+        androidAppGradleKts: object(expression: "HEAD:androidApp/build.gradle.kts") { ... on Blob { text } }
         androidManifest: object(expression: "HEAD:app/src/main/AndroidManifest.xml") { ... on Blob { text } }
         flutterGradle: object(expression: "HEAD:android/app/build.gradle") { ... on Blob { text } }
-        latestRelease {
-          tagName
-          publishedAt
-          description
-          releaseAssets(first: 10) {
-            nodes { name downloadUrl size }
+        releases(first: 2, orderBy: {field: CREATED_AT, direction: DESC}) {
+          nodes {
+            tagName
+            publishedAt
+            description
+            releaseAssets(first: 30) {
+              nodes { name downloadUrl size }
+            }
           }
         }
       }
@@ -303,7 +318,7 @@ def is_likely_sdk_library(name: str, desc: str) -> bool:
 
 
 def extract_package_name(node: dict) -> str:
-    for key in ("appGradleKts", "appGradle", "flutterGradle"):
+    for key in ("appGradleKts", "appGradle", "composeAppGradleKts", "androidAppGradleKts", "flutterGradle"):
         blob = node.get(key)
         if blob and blob.get("text"):
             match = APP_ID_RE.search(blob["text"])
@@ -349,12 +364,21 @@ def parse_version_code(tag: str) -> int:
 def repo_to_store_app(node: dict, hint_cat_id: str | None) -> dict | None:
     if not node or node.get("isArchived"):
         return None
-    rel = node.get("latestRelease")
-    if not rel:
-        return None
-    assets = (rel.get("releaseAssets") or {}).get("nodes") or []
-    apk = pick_best_apk_asset(assets)
-    if not apk:
+    rel_nodes = (node.get("releases") or {}).get("nodes") or []
+    rel = None
+    assets = []
+    apk = None
+    for cand in rel_nodes:
+        if not cand:
+            continue
+        cand_assets = (cand.get("releaseAssets") or {}).get("nodes") or []
+        cand_apk = pick_best_apk_asset(cand_assets)
+        if cand_apk:
+            rel = cand
+            assets = cand_assets
+            apk = cand_apk
+            break
+    if not rel or not apk:
         return None
 
     desc = (node.get("description") or "").strip()
