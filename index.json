@@ -1,23 +1,23 @@
 {
-  "storeVersion": 45,
-  "generatedAt": "2026-12-31T08:59:05.086801+00:00",
-  "totalIndexedApps": 987,
+  "storeVersion": 48,
+  "generatedAt": "2027-01-01T09:11:50.649372+00:00",
+  "totalIndexedApps": 991,
   "homeFeedUrl": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/home_feed.json",
   "searchIndexUrl": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/search_index.json",
   "categories": [
     {
       "id": "all",
       "name": "All GitHub Apps",
-      "totalApps": 987,
-      "pages": 33,
+      "totalApps": 991,
+      "pages": 34,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/all_p{page}.json",
       "icon": "Apps"
     },
     {
       "id": "tier-500-plus",
       "name": "500+ \u2605 Verified",
-      "totalApps": 473,
-      "pages": 16,
+      "totalApps": 485,
+      "pages": 17,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/tier-500-plus_p{page}.json",
       "icon": "Verified"
     },
@@ -32,15 +32,15 @@
     {
       "id": "tier-50-250",
       "name": "50\u2013250 \u2605 Indie",
-      "totalApps": 151,
-      "pages": 6,
+      "totalApps": 128,
+      "pages": 5,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/tier-50-250_p{page}.json",
       "icon": "AutoAwesome"
     },
     {
       "id": "tier-0-50",
       "name": "0\u201350 \u2605 Untrusted",
-      "totalApps": 216,
+      "totalApps": 231,
       "pages": 8,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/tier-0-50_p{page}.json",
       "icon": "Warning"
@@ -48,7 +48,7 @@
     {
       "id": "games-emulators",
       "name": "Games & Emulators",
-      "totalApps": 50,
+      "totalApps": 53,
       "pages": 2,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/games-emulators_p{page}.json",
       "icon": "SportsEsports"
@@ -56,15 +56,15 @@
     {
       "id": "music-audio",
       "name": "Music & Audio",
-      "totalApps": 120,
-      "pages": 4,
+      "totalApps": 125,
+      "pages": 5,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/music-audio_p{page}.json",
       "icon": "MusicNote"
     },
     {
       "id": "video-media",
       "name": "Video & Media",
-      "totalApps": 45,
+      "totalApps": 48,
       "pages": 2,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/video-media_p{page}.json",
       "icon": "PlayCircle"
@@ -72,7 +72,7 @@
     {
       "id": "privacy-security",
       "name": "Privacy & Security",
-      "totalApps": 72,
+      "totalApps": 78,
       "pages": 3,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/privacy-security_p{page}.json",
       "icon": "Shield"
@@ -88,7 +88,7 @@
     {
       "id": "productivity-notes",
       "name": "Productivity & Notes",
-      "totalApps": 54,
+      "totalApps": 52,
       "pages": 2,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/productivity-notes_p{page}.json",
       "icon": "Description"
@@ -96,15 +96,15 @@
     {
       "id": "books-manga",
       "name": "Books & Manga",
-      "totalApps": 63,
-      "pages": 3,
+      "totalApps": 57,
+      "pages": 2,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/books-manga_p{page}.json",
       "icon": "MenuBook"
     },
     {
       "id": "social-clients",
       "name": "Social & Clients",
-      "totalApps": 20,
+      "totalApps": 17,
       "pages": 1,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/social-clients_p{page}.json",
       "icon": "Forum"
@@ -112,7 +112,7 @@
     {
       "id": "ai-learning",
       "name": "AI & Learning",
-      "totalApps": 134,
+      "totalApps": 130,
       "pages": 5,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/ai-learning_p{page}.json",
       "icon": "AutoAwesome"
@@ -120,15 +120,15 @@
     {
       "id": "camera-photos",
       "name": "Camera & Photos",
-      "totalApps": 29,
-      "pages": 1,
+      "totalApps": 33,
+      "pages": 2,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/camera-photos_p{page}.json",
       "icon": "PhotoCamera"
     },
     {
       "id": "dev-terminal",
       "name": "Dev & Terminal",
-      "totalApps": 32,
+      "totalApps": 39,
       "pages": 2,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/dev-terminal_p{page}.json",
       "icon": "Terminal"
@@ -136,15 +136,15 @@
     {
       "id": "customization",
       "name": "Themes & Tweaks",
-      "totalApps": 31,
-      "pages": 2,
+      "totalApps": 26,
+      "pages": 1,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/customization_p{page}.json",
       "icon": "Palette"
     },
     {
       "id": "finance-health",
       "name": "Finance, Health & Maps",
-      "totalApps": 26,
+      "totalApps": 22,
       "pages": 1,
       "pageUrlTemplate": "https://raw.githubusercontent.com/ExorCiist/ExorStore-Catalog/refs/heads/main/pages/finance-health_p{page}.json",
       "icon": "Favorite"
